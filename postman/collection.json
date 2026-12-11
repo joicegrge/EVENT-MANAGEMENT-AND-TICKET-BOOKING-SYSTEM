@@ -1,0 +1,370 @@
+{
+  "info": {
+    "name": "Event Management & Ticket Booking API",
+    "description": "Manual test collection. Run folders in order: Venues, Attendees, Events, Bookings, Reports, Cleanup. Keep base_url pointing at the running server.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:8080/api/v1" },
+    { "key": "venue_id", "value": "2" },
+    { "key": "attendee_id", "value": "1" },
+    { "key": "event_id", "value": "1" },
+    { "key": "booking_id", "value": "1" },
+    { "key": "tmp_venue_id", "value": "" },
+    { "key": "tmp_event_id", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Venues",
+      "item": [
+        {
+          "name": "Create venue (201)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Grand Hall\",\n  \"address\": \"12 Main Street, Chennai\",\n  \"max_capacity\": 500\n}" },
+            "url": "{{base_url}}/venues"
+          }
+        },
+        {
+          "name": "Create venue - duplicate name (409)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"grand hall\",\n  \"address\": \"Other address\",\n  \"max_capacity\": 100\n}" },
+            "url": "{{base_url}}/venues"
+          }
+        },
+        {
+          "name": "Create venue - missing address (400)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"No Address Hall\",\n  \"max_capacity\": 100\n}" },
+            "url": "{{base_url}}/venues"
+          }
+        },
+        {
+          "name": "Create venue - malformed JSON (400)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"name\": " },
+            "url": "{{base_url}}/venues"
+          }
+        },
+        {
+          "name": "List venues (paged + search)",
+          "request": { "method": "GET", "url": "{{base_url}}/venues?page=1&limit=5&search=grand" }
+        },
+        {
+          "name": "Get venue by id (200)",
+          "request": { "method": "GET", "url": "{{base_url}}/venues/{{venue_id}}" }
+        },
+        {
+          "name": "Get venue - not found (404)",
+          "request": { "method": "GET", "url": "{{base_url}}/venues/999" }
+        },
+        {
+          "name": "Get venue - invalid id (400)",
+          "request": { "method": "GET", "url": "{{base_url}}/venues/abc" }
+        },
+        {
+          "name": "Update venue (200)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Grand Hall\",\n  \"address\": \"14 Main Street, Chennai\",\n  \"max_capacity\": 600\n}" },
+            "url": "{{base_url}}/venues/{{venue_id}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Attendees",
+      "item": [
+        {
+          "name": "Register attendee (201)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Rahul Sharma\",\n  \"email\": \"rahul@mail.com\",\n  \"phone\": \"+91 98765 43210\"\n}" },
+            "url": "{{base_url}}/attendees"
+          }
+        },
+        {
+          "name": "Register attendee - duplicate email (409)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Rahul Again\",\n  \"email\": \"RAHUL@mail.com\",\n  \"phone\": \"9876543210\"\n}" },
+            "url": "{{base_url}}/attendees"
+          }
+        },
+        {
+          "name": "Register attendee - invalid email (400)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Bad Email\",\n  \"email\": \"bad-email\",\n  \"phone\": \"9876543210\"\n}" },
+            "url": "{{base_url}}/attendees"
+          }
+        },
+        {
+          "name": "Register attendee - missing phone (400)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"No Phone\",\n  \"email\": \"nophone@mail.com\"\n}" },
+            "url": "{{base_url}}/attendees"
+          }
+        },
+        {
+          "name": "List attendees (paged + search)",
+          "request": { "method": "GET", "url": "{{base_url}}/attendees?page=1&limit=10&search=rahul" }
+        },
+        {
+          "name": "Get attendee by id (200)",
+          "request": { "method": "GET", "url": "{{base_url}}/attendees/{{attendee_id}}" }
+        },
+        {
+          "name": "Get attendee - not found (404)",
+          "request": { "method": "GET", "url": "{{base_url}}/attendees/999" }
+        },
+        {
+          "name": "Update attendee (200)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Rahul S.\",\n  \"email\": \"rahul@mail.com\",\n  \"phone\": \"+91 91234 56780\"\n}" },
+            "url": "{{base_url}}/attendees/{{attendee_id}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Events",
+      "item": [
+        {
+          "name": "Create event (201)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Go Conference 2027\",\n  \"description\": \"Annual Go developer meetup\",\n  \"event_date\": \"2027-06-15\",\n  \"start_time\": \"09:30\",\n  \"end_time\": \"18:00\",\n  \"venue_id\": {{venue_id}},\n  \"total_capacity\": 100\n}" },
+            "url": "{{base_url}}/events"
+          }
+        },
+        {
+          "name": "Create event - capacity above venue (400)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Too Big\",\n  \"event_date\": \"2027-06-15\",\n  \"start_time\": \"09:00\",\n  \"end_time\": \"10:00\",\n  \"venue_id\": {{venue_id}},\n  \"total_capacity\": 100000\n}" },
+            "url": "{{base_url}}/events"
+          }
+        },
+        {
+          "name": "Create event - unknown venue (400)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Nowhere\",\n  \"event_date\": \"2027-06-15\",\n  \"start_time\": \"09:00\",\n  \"end_time\": \"10:00\",\n  \"venue_id\": 999,\n  \"total_capacity\": 10\n}" },
+            "url": "{{base_url}}/events"
+          }
+        },
+        {
+          "name": "Create event - end time before start (400)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Backwards\",\n  \"event_date\": \"2027-06-15\",\n  \"start_time\": \"18:00\",\n  \"end_time\": \"09:00\",\n  \"venue_id\": {{venue_id}},\n  \"total_capacity\": 10\n}" },
+            "url": "{{base_url}}/events"
+          }
+        },
+        {
+          "name": "Create event - past date (400)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Old Event\",\n  \"event_date\": \"2020-01-01\",\n  \"start_time\": \"09:00\",\n  \"end_time\": \"10:00\",\n  \"venue_id\": {{venue_id}},\n  \"total_capacity\": 10\n}" },
+            "url": "{{base_url}}/events"
+          }
+        },
+        {
+          "name": "Create event - negative tickets (400)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Negative\",\n  \"event_date\": \"2027-06-15\",\n  \"start_time\": \"09:00\",\n  \"end_time\": \"10:00\",\n  \"venue_id\": {{venue_id}},\n  \"total_capacity\": -5\n}" },
+            "url": "{{base_url}}/events"
+          }
+        },
+        {
+          "name": "Create event - wrong data type (400)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Wrong Type\",\n  \"event_date\": \"2027-06-15\",\n  \"start_time\": \"09:00\",\n  \"end_time\": \"10:00\",\n  \"venue_id\": \"abc\",\n  \"total_capacity\": 10\n}" },
+            "url": "{{base_url}}/events"
+          }
+        },
+        {
+          "name": "List events (search + date + status + paged)",
+          "request": { "method": "GET", "url": "{{base_url}}/events?search=go&status=upcoming&date_from=2027-01-01&page=1&limit=10" }
+        },
+        {
+          "name": "List events - invalid status (400)",
+          "request": { "method": "GET", "url": "{{base_url}}/events?status=sleeping" }
+        },
+        {
+          "name": "Get event by id (200)",
+          "request": { "method": "GET", "url": "{{base_url}}/events/{{event_id}}" }
+        },
+        {
+          "name": "Get event - not found (404)",
+          "request": { "method": "GET", "url": "{{base_url}}/events/999" }
+        },
+        {
+          "name": "Update event (200)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Go Conference 2027\",\n  \"description\": \"Updated agenda\",\n  \"event_date\": \"2027-06-15\",\n  \"start_time\": \"09:30\",\n  \"end_time\": \"19:00\",\n  \"venue_id\": {{venue_id}},\n  \"total_capacity\": 120,\n  \"status\": \"upcoming\"\n}" },
+            "url": "{{base_url}}/events/{{event_id}}"
+          }
+        },
+        {
+          "name": "Event bookings list",
+          "request": { "method": "GET", "url": "{{base_url}}/events/{{event_id}}/bookings" }
+        }
+      ]
+    },
+    {
+      "name": "Bookings",
+      "item": [
+        {
+          "name": "Book 2 tickets (201)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"attendee_id\": {{attendee_id}},\n  \"event_id\": {{event_id}},\n  \"num_tickets\": 2\n}" },
+            "url": "{{base_url}}/bookings"
+          }
+        },
+        {
+          "name": "Book - more tickets than available (409)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"attendee_id\": {{attendee_id}},\n  \"event_id\": {{event_id}},\n  \"num_tickets\": 100000\n}" },
+            "url": "{{base_url}}/bookings"
+          }
+        },
+        {
+          "name": "Book - zero tickets (400)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"attendee_id\": {{attendee_id}},\n  \"event_id\": {{event_id}},\n  \"num_tickets\": 0\n}" },
+            "url": "{{base_url}}/bookings"
+          }
+        },
+        {
+          "name": "Book - unknown attendee (400)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"attendee_id\": 999,\n  \"event_id\": {{event_id}},\n  \"num_tickets\": 1\n}" },
+            "url": "{{base_url}}/bookings"
+          }
+        },
+        {
+          "name": "Get booking by id (200)",
+          "request": { "method": "GET", "url": "{{base_url}}/bookings/{{booking_id}}" }
+        },
+        {
+          "name": "Attendee bookings (200)",
+          "request": { "method": "GET", "url": "{{base_url}}/attendees/{{attendee_id}}/bookings" }
+        },
+        {
+          "name": "Cancel booking (200)",
+          "request": { "method": "POST", "url": "{{base_url}}/bookings/{{booking_id}}/cancel" }
+        },
+        {
+          "name": "Cancel booking again (409)",
+          "request": { "method": "POST", "url": "{{base_url}}/bookings/{{booking_id}}/cancel" }
+        }
+      ]
+    },
+    {
+      "name": "Reports",
+      "item": [
+        {
+          "name": "Upcoming events",
+          "request": { "method": "GET", "url": "{{base_url}}/events/upcoming?page=1&limit=10" }
+        },
+        {
+          "name": "Events with available tickets",
+          "request": { "method": "GET", "url": "{{base_url}}/events/available?page=1&limit=10" }
+        },
+        {
+          "name": "Full events",
+          "request": { "method": "GET", "url": "{{base_url}}/events/full?page=1&limit=10" }
+        },
+        {
+          "name": "Ticket summary per event",
+          "request": { "method": "GET", "url": "{{base_url}}/events/ticket-summary" }
+        },
+        {
+          "name": "Attendees with the most tickets",
+          "request": { "method": "GET", "url": "{{base_url}}/attendees/max-bookers" }
+        }
+      ]
+    },
+    {
+      "name": "Cleanup (run last)",
+      "item": [
+        {
+          "name": "Create temp venue for delete test (201)",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "if (pm.response.code === 201) { pm.collectionVariables.set('tmp_venue_id', pm.response.json().id); }"
+          ] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Temp Delete Hall\",\n  \"address\": \"Temporary venue for delete test\",\n  \"max_capacity\": 100\n}" },
+            "url": "{{base_url}}/venues"
+          }
+        },
+        {
+          "name": "Create temp event for delete test (201)",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "if (pm.response.code === 201) { pm.collectionVariables.set('tmp_event_id', pm.response.json().id); }"
+          ] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Temp Delete Event\",\n  \"description\": \"Temporary event for delete test\",\n  \"event_date\": \"2027-08-01\",\n  \"start_time\": \"10:00\",\n  \"end_time\": \"12:00\",\n  \"venue_id\": {{tmp_venue_id}},\n  \"total_capacity\": 50\n}" },
+            "url": "{{base_url}}/events"
+          }
+        },
+        {
+          "name": "Delete temp event - no bookings (204)",
+          "request": { "method": "DELETE", "url": "{{base_url}}/events/{{tmp_event_id}}" }
+        },
+        {
+          "name": "Delete temp venue - no events (204)",
+          "request": { "method": "DELETE", "url": "{{base_url}}/venues/{{tmp_venue_id}}" }
+        },
+        {
+          "name": "Delete event with bookings (409)",
+          "request": { "method": "DELETE", "url": "{{base_url}}/events/{{event_id}}" }
+        },
+        {
+          "name": "Delete venue with events (409)",
+          "request": { "method": "DELETE", "url": "{{base_url}}/venues/{{venue_id}}" }
+        }
+      ]
+    }
+  ]
+}
